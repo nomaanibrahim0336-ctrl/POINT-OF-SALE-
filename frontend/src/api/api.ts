@@ -170,3 +170,44 @@ export async function fetchEndOfDay(storeId: string) {
 export async function fetchLowStock() {
   return apiFetch<{ data: any[] }>(`/api/v1/reports/low-stock`);
 }
+
+export async function fetchOrganization(organizationId: string) {
+  return apiFetch<any>(`/api/v1/organizations/${organizationId}`);
+}
+
+// --- Restaurant mode: tables, sessions, kitchen ---
+
+export async function fetchTables(storeId: string) {
+  return apiFetch<{ data: any[] }>(`/api/v1/tables?storeId=${storeId}`);
+}
+
+export async function openTableSession(tableId: string, guestCount: number) {
+  return apiFetch<any>(`/api/v1/tables/${tableId}/sessions`, { method: "POST", body: { guestCount } });
+}
+
+export async function fetchTableSession(sessionId: string) {
+  return apiFetch<any>(`/api/v1/table-sessions/${sessionId}`);
+}
+
+export async function addItemsToSession(sessionId: string, lines: CreateOrderLine[], customerId?: string) {
+  return apiFetch<any>(`/api/v1/table-sessions/${sessionId}/order`, {
+    method: "POST",
+    body: { lines, customerId },
+  });
+}
+
+export async function sendSessionToKitchen(sessionId: string) {
+  return apiFetch<{ data: any[] }>(`/api/v1/table-sessions/${sessionId}/send-to-kitchen`, { method: "POST" });
+}
+
+export async function closeTableSession(sessionId: string) {
+  return apiFetch<any>(`/api/v1/table-sessions/${sessionId}/close`, { method: "POST" });
+}
+
+export async function fetchKitchenOrders(storeId: string) {
+  return apiFetch<{ data: any[] }>(`/api/v1/kitchen/orders?storeId=${storeId}`);
+}
+
+export async function updateLineKitchenStatus(lineId: string, status: string) {
+  return apiFetch<any>(`/api/v1/order-line-items/${lineId}/kitchen-status`, { method: "PUT", body: { status } });
+}

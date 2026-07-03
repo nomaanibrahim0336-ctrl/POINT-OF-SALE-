@@ -74,7 +74,7 @@ export default function ProductGrid({ activeCategory, search }: Props) {
                 <div className="product-price">${(priceCents / 100).toFixed(2)}</div>
                 {p.variants.length > 0 ? (
                   <div className="product-stock muted">Multiple options</div>
-                ) : stock <= 5 ? (
+                ) : !p.track_inventory ? null : stock <= 5 ? (
                   <div className="product-stock low">Low stock: {stock}</div>
                 ) : (
                   <div className="product-stock muted">In stock: {stock}</div>

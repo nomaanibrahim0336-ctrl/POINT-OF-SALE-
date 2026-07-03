@@ -3,6 +3,7 @@ import type { AuthTokenPayload } from "../api/api";
 import {
   currentAuthPayload,
   fetchCategories,
+  fetchOrganization,
   fetchOrganizationStores,
   loginWithPassword,
   loginWithPin,
@@ -20,6 +21,7 @@ interface StaffDirectoryEntry {
 interface AppDataValue {
   auth: AuthTokenPayload | null;
   store: ApiStore | null;
+  businessType: string | null;
   categories: ApiCategory[];
   loading: boolean;
   error: string | null;
@@ -35,6 +37,7 @@ const AppDataContext = createContext<AppDataValue | null>(null);
 export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const [auth, setAuth] = useState<AuthTokenPayload | null>(() => currentAuthPayload());
   const [store, setStore] = useState<ApiStore | null>(null);
+  const [businessType, setBusinessType] = useState<string | null>(null);
   const [categories, setCategories] = useState<ApiCategory[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,9 +46,13 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     setLoading(true);
     setError(null);
     try {
-      const stores = await fetchOrganizationStores(payload.organizationId);
+      const [org, stores, cats] = await Promise.all([
+        fetchOrganization(payload.organizationId),
+        fetchOrganizationStores(payload.organizationId),
+        fetchCategories(),
+      ]);
+      setBusinessType(org.business_type);
       setStore(stores[0] ?? null);
-      const cats = await fetchCategories();
       setCategories(cats);
     } catch (err: any) {
       setError(err.message ?? "Failed to load organization data");
@@ -91,6 +98,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     apiLogout();
     setAuth(null);
     setStore(null);
+    setBusinessType(null);
     setCategories([]);
   }, []);
 
@@ -100,8 +108,20 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ auth, store, categories, loading, error, loginPassword, loadPinDirectory, loginPin, logout, refreshCategories }),
-    [auth, store, categories, loading, error, loginPassword, loadPinDirectory, loginPin, logout, refreshCategories]
+    () => ({
+      auth,
+      store,
+      businessType,
+      categories,
+      loading,
+      error,
+      loginPassword,
+      loadPinDirectory,
+      loginPin,
+      logout,
+      refreshCategories,
+    }),
+    [auth, store, businessType, categories, loading, error, loginPassword, loadPinDirectory, loginPin, logout, refreshCategories]
   );
 
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;

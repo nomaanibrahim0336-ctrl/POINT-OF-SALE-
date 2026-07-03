@@ -9,9 +9,12 @@ import ActionBar from "./components/ActionBar";
 import LoginScreen from "./components/LoginScreen";
 import PinSwitchModal from "./components/PinSwitchModal";
 import ReportsDashboard from "./components/ReportsDashboard";
+import FloorPlanScreen from "./components/FloorPlanScreen";
+import TableOrderScreen from "./components/TableOrderScreen";
+import KitchenDisplay from "./components/KitchenDisplay";
 import "./pos.css";
 
-function PosScreen() {
+function RetailPosScreen() {
   const { store, categories, logout } = useAppData();
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -49,11 +52,62 @@ function PosScreen() {
   );
 }
 
+type RestaurantView =
+  | { screen: "floor-plan" }
+  | { screen: "table"; tableId: string; sessionId: string; tableLabel: string }
+  | { screen: "kitchen" };
+
+function RestaurantPosScreen() {
+  const { store, logout } = useAppData();
+  const [view, setView] = useState<RestaurantView>({ screen: "floor-plan" });
+  const [pinSwitchOpen, setPinSwitchOpen] = useState(false);
+  const [reportsOpen, setReportsOpen] = useState(false);
+
+  if (!store) return <div className="loading-screen">Loading store…</div>;
+
+  if (view.screen === "table") {
+    return (
+      <TableOrderScreen
+        tableId={view.tableId}
+        sessionId={view.sessionId}
+        tableLabel={view.tableLabel}
+        onBack={() => setView({ screen: "floor-plan" })}
+      />
+    );
+  }
+
+  return (
+    <div className="pos-app">
+      <FloorPlanScreen
+        storeId={store.id}
+        onOpenTable={(tableId, sessionId, tableLabel) => setView({ screen: "table", tableId, sessionId, tableLabel })}
+        onOpenKitchen={() => setView({ screen: "kitchen" })}
+      />
+      <div className="footer-links">
+        <button className="link-btn" onClick={() => setReportsOpen(true)}>
+          Reports
+        </button>
+        <button className="link-btn" onClick={() => setPinSwitchOpen(true)}>
+          Switch User
+        </button>
+        <button className="link-btn" onClick={logout}>
+          Sign out · {store.name}
+        </button>
+      </div>
+      {view.screen === "kitchen" && (
+        <KitchenDisplay storeId={store.id} onClose={() => setView({ screen: "floor-plan" })} />
+      )}
+      {pinSwitchOpen && <PinSwitchModal onClose={() => setPinSwitchOpen(false)} />}
+      {reportsOpen && <ReportsDashboard storeId={store.id} onClose={() => setReportsOpen(false)} />}
+    </div>
+  );
+}
+
 function AppShell() {
-  const { auth, loading } = useAppData();
+  const { auth, loading, businessType } = useAppData();
   if (!auth) return <LoginScreen />;
   if (loading) return <div className="loading-screen">Loading store…</div>;
-  return <PosScreen />;
+  return businessType === "restaurant" ? <RestaurantPosScreen /> : <RetailPosScreen />;
 }
 
 export default function App() {

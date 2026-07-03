@@ -38,9 +38,13 @@ export default function LoginScreen() {
           {submitting ? "Signing in…" : "Sign In"}
         </button>
         <p className="muted small login-hint">
-          Demo owner: owner@omnipos.demo / OwnerPass123!
+          Retail demo — owner@omnipos.demo / OwnerPass123!
           <br />
-          Demo cashier: cashier@omnipos.demo / CashierPass123!
+          Retail demo — cashier@omnipos.demo / CashierPass123!
+          <br />
+          Restaurant demo — owner@omnipos-bistro.demo / BistroOwner123!
+          <br />
+          Restaurant demo — server@omnipos-bistro.demo / BistroServer123!
         </p>
       </form>
     </div>

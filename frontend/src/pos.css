@@ -769,3 +769,219 @@
   font-weight: 700;
   font-size: 15px;
 }
+
+/* Restaurant mode: floor plan */
+.floor-plan-screen {
+  flex: 1;
+  overflow: auto;
+  padding: 20px;
+  background: #f2f3f7;
+}
+
+.floor-plan-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.floor-plan-canvas {
+  position: relative;
+}
+
+.floor-table {
+  position: absolute;
+  width: 130px;
+  min-height: 100px;
+  border: none;
+  border-radius: 12px;
+  padding: 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.floor-table.shape-round {
+  border-radius: 50%;
+  align-items: center;
+  text-align: center;
+}
+
+.floor-table.status-available {
+  background: #4f7cff;
+}
+
+.floor-table.status-occupied {
+  background: #ff9d4f;
+}
+
+.floor-table.status-reserved {
+  background: #6b5cff;
+}
+
+.floor-table.status-dirty {
+  background: #999;
+}
+
+.floor-table.status-blocked {
+  background: #555;
+}
+
+.floor-table-label {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.floor-table-seats,
+.floor-table-status {
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.floor-table-total {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Restaurant mode: table order screen */
+.table-order-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.table-order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e2e2ea;
+}
+
+.sent-items-panel {
+  padding: 10px 16px;
+  background: #f8f8fb;
+  border-bottom: 1px solid #e2e2ea;
+}
+
+.sent-items-panel h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: #666;
+}
+
+.sent-item-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 3px 0;
+}
+
+.sent-item-row.total {
+  font-weight: 700;
+  border-top: 1px solid #e2e2ea;
+  margin-top: 4px;
+  padding-top: 6px;
+}
+
+.kitchen-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eee;
+  text-transform: capitalize;
+}
+
+.kitchen-badge.status-sent {
+  background: #fde8c8;
+  color: #925c00;
+}
+
+.kitchen-badge.status-preparing {
+  background: #ffe0b3;
+  color: #8a4b00;
+}
+
+.kitchen-badge.status-ready {
+  background: #c8f7d4;
+  color: #0a6b2e;
+}
+
+.kitchen-badge.status-served {
+  background: #dcdce6;
+  color: #444;
+}
+
+.table-action-bar {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid #e2e2ea;
+}
+
+.table-action-bar .btn {
+  flex: 1;
+}
+
+/* Kitchen Display System */
+.kds-modal {
+  width: 90vw;
+  max-width: 1100px;
+}
+
+.kds-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.kds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+.kds-ticket {
+  background: #f8f8fb;
+  border-radius: 10px;
+  padding: 10px;
+  border: 1px solid #e2e2ea;
+}
+
+.kds-ticket-header {
+  font-weight: 700;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.kds-item {
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px;
+  margin-bottom: 6px;
+  border-left: 3px solid #4f7cff;
+}
+
+.kds-item.kds-item-late {
+  border-left-color: #e25555;
+}
+
+.kds-item-main {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kds-item-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+}
