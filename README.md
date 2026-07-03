@@ -45,6 +45,14 @@ a full sign-out.
 - Manager Reports dashboard: 30-day sales summary, today's end-of-day
   breakdown by payment method, sales by product, payment method totals, and
   low-stock alerts — all live queries against the same database
+- Loyalty points: earned automatically on paid orders (1 point per dollar),
+  redeemable at checkout (1 point = $0.01), full ledger with balance history
+- Store credit: manual issuance, a store-credit tender option at checkout
+  (blocked if the balance is insufficient), full ledger with balance history
+- Discount codes: percent/amount codes with usage limits and date ranges,
+  applied and validated server-side at checkout
+- Digital receipts: email a receipt from the receipt screen (simulated
+  delivery — logged and returned as sent, no real provider is wired up)
 
 ## Running locally
 
@@ -70,9 +78,9 @@ Sign in with the credentials the seed script prints (defaults:
 
 - Real card payment integration (Stripe Terminal) — today's card flow is a
   simulated terminal authorization, no real processor is wired up
+- Real email/SMS delivery for receipts (today's send is simulated/logged only)
 - Offline-first sync (local SQLite, mutation queue, conflict resolution) — the
   biggest remaining piece of the spec
 - Restaurant, Salon, and Repair mode UI + schema additions
-- Loyalty points / store credit / gift card logic (schema has the columns;
-  no ledger or redemption logic yet)
+- Gift cards (loyalty points and store credit are done; gift cards are not)
 - Multi-jurisdiction tax engine (currently one flat rate per store)

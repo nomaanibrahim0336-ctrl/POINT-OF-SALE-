@@ -681,6 +681,26 @@
   margin: 10px 0;
 }
 
+.discount-code-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.discount-code-row input {
+  flex: 1;
+}
+
+.receipt-email-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.receipt-email-row input {
+  flex: 1;
+}
+
 .field-label {
   display: block;
   font-size: 13px;

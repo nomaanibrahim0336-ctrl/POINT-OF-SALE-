@@ -24,19 +24,30 @@ Seed output prints demo login credentials (owner + cashier, both password and PI
 - `GET /api/v1/products` returns the catalog with variants nested; modifier groups are
   fetched per-product via `GET /api/v1/products/:id/modifier-groups`
 - `POST /api/v1/orders` creates an order from cart lines (with optional per-line
-  modifiers), computing subtotal/discount/tax/total server-side using the store's tax rate
-- `POST /api/v1/orders/:id/payments` records a cash payment, marks the order paid, and
-  deducts inventory (product or variant stock, plus an inventory_transactions audit row)
+  modifiers, a discount code, and/or loyalty points to redeem), computing
+  subtotal/discount/tax/total server-side using the store's tax rate
+- `POST /api/v1/orders/:id/payments` (cash, card via `/pay-card`, or `store_credit`)
+  records the payment, marks the order paid, deducts inventory, settles the discount
+  code's usage count, and posts loyalty earn/redeem entries — all in one transaction
+- `GET/POST /api/v1/customers/:id/loyalty` and `/store-credit` — balance + ledger,
+  plus manual adjustment endpoints
+- `GET/POST /api/v1/discount-codes` and `/discount-codes/validate` — percent/amount
+  codes with usage limits and date ranges
+- `POST /api/v1/orders/:id/send-receipt` — simulated email/SMS delivery (logged to a
+  `receipts` table; swap in a real provider later)
 - `GET /api/v1/reports/*` — sales-summary, sales-by-product, payment-methods,
   end-of-day, low-stock
 
 ## What's not built yet
 
-Card payments (Stripe Terminal), offline sync endpoints, and the restaurant/salon/repair
-specific tables. See the root README's phase breakdown.
+Real card payment and email/SMS provider integrations (both are currently simulated),
+offline sync endpoints, gift cards, and the restaurant/salon/repair specific tables.
+See the root README's phase breakdown.
 
 ## Schema
 
-See `src/db/migrations/001_init.sql` for the full DDL: organizations, stores, roles,
+See `src/db/migrations/001_init.sql` for the core DDL (organizations, stores, roles,
 users, refresh_tokens, customers, categories, products, product_variants,
-modifier_groups/options, orders, order_line_items, payments, inventory_transactions.
+modifier_groups/options, orders, order_line_items, payments, inventory_transactions)
+and `002_loyalty_credit_discounts.sql` for loyalty_ledger, store_credit_ledger,
+discount_codes, and receipts.

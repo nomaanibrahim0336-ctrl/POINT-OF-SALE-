@@ -101,6 +101,8 @@ export async function createOrder(params: {
   customerId?: string;
   lines: CreateOrderLine[];
   orderDiscountPercent?: number;
+  discountCode?: string;
+  redeemPoints?: number;
 }) {
   return apiFetch<any>("/api/v1/orders", { method: "POST", body: params });
 }
@@ -116,6 +118,32 @@ export async function payOrderCard(orderId: string, amountCents: number, cardLas
   return apiFetch<any>(`/api/v1/orders/${orderId}/pay-card`, {
     method: "POST",
     body: { amountCents, cardLast4 },
+  });
+}
+
+export async function payOrderStoreCredit(orderId: string, amountCents: number) {
+  return apiFetch<any>(`/api/v1/orders/${orderId}/payments`, {
+    method: "POST",
+    body: { method: "store_credit", amountCents },
+  });
+}
+
+export async function validateDiscountCode(code: string) {
+  return apiFetch<any>(`/api/v1/discount-codes/validate?code=${encodeURIComponent(code)}`);
+}
+
+export async function fetchCustomerLoyalty(customerId: string) {
+  return apiFetch<{ balance: number; ledger: any[] }>(`/api/v1/customers/${customerId}/loyalty`);
+}
+
+export async function fetchCustomerStoreCredit(customerId: string) {
+  return apiFetch<{ balanceCents: number; ledger: any[] }>(`/api/v1/customers/${customerId}/store-credit`);
+}
+
+export async function sendReceipt(orderId: string, channel: "email" | "sms", sentTo: string) {
+  return apiFetch<any>(`/api/v1/orders/${orderId}/send-receipt`, {
+    method: "POST",
+    body: { channel, sentTo },
   });
 }
 
