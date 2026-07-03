@@ -42,14 +42,150 @@
   line-height: 1.5;
 }
 
-.logout-link {
-  text-align: center;
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
   padding: 10px;
   border-top: 1px solid #e2e2ea;
 }
 
 .modifier-group {
   margin: 10px 0;
+}
+
+.tender-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tender-tab {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #e2e2ea;
+  background: #f8f8fb;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tender-tab.active {
+  background: #4f7cff;
+  color: #fff;
+  border-color: #4f7cff;
+}
+
+.staff-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.staff-tile {
+  padding: 18px 8px;
+  border: 1px solid #e2e2ea;
+  border-radius: 10px;
+  background: #f8f8fb;
+  cursor: pointer;
+  font-weight: 600;
+  text-align: center;
+}
+
+.staff-tile:hover {
+  border-color: #4f7cff;
+}
+
+.pin-dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.pin-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #ccc;
+  display: inline-block;
+}
+
+.pin-dot.filled {
+  background: #4f7cff;
+  border-color: #4f7cff;
+}
+
+.pin-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-width: 240px;
+  margin: 0 auto;
+}
+
+.pin-key {
+  padding: 16px;
+  font-size: 18px;
+  border: 1px solid #e2e2ea;
+  border-radius: 8px;
+  background: #f8f8fb;
+  cursor: pointer;
+}
+
+.pin-key:hover {
+  border-color: #4f7cff;
+}
+
+.reports-modal {
+  width: 560px;
+}
+
+.reports-modal h4 {
+  margin: 18px 0 8px;
+}
+
+.report-stat-row {
+  display: flex;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.report-stat {
+  flex: 1;
+  background: #f8f8fb;
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+}
+
+.report-stat-value {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.report-table th {
+  text-align: left;
+  color: #888;
+  font-weight: 600;
+  padding: 4px 6px;
+  border-bottom: 1px solid #e2e2ea;
+}
+
+.report-table td {
+  padding: 6px;
+  border-bottom: 1px solid #f0f0f5;
+}
+
+.report-table .right {
+  text-align: right;
 }
 
 .cart-line-modifiers {

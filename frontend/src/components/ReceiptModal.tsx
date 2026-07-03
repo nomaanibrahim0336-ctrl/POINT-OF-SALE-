@@ -49,14 +49,29 @@ export default function ReceiptModal({ order, onClose }: { order: CompletedOrder
             <span>${order.grandTotal.toFixed(2)}</span>
           </div>
           <hr />
-          <div className="receipt-line">
-            <span>Cash Tendered</span>
-            <span>${order.amountTendered.toFixed(2)}</span>
-          </div>
-          <div className="receipt-line">
-            <span>Change Due</span>
-            <span>${order.changeDue.toFixed(2)}</span>
-          </div>
+          {order.paymentMethod === "cash" ? (
+            <>
+              <div className="receipt-line">
+                <span>Cash Tendered</span>
+                <span>${order.amountTendered.toFixed(2)}</span>
+              </div>
+              <div className="receipt-line">
+                <span>Change Due</span>
+                <span>${order.changeDue.toFixed(2)}</span>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="receipt-line">
+                <span>Card ending {order.cardLast4}</span>
+                <span>${order.amountTendered.toFixed(2)}</span>
+              </div>
+              <div className="receipt-line">
+                <span>Auth Code</span>
+                <span>{order.cardAuthCode}</span>
+              </div>
+            </>
+          )}
           {order.cart.customer && (
             <p className="muted center small">
               Loyalty points earned: {Math.floor(order.grandTotal)}

@@ -7,24 +7,29 @@ Universal Point of Sale system.
 - `backend/` — Node.js/TypeScript/Fastify/PostgreSQL API: organizations, stores,
   users/roles (PIN + password auth via JWT), customers, product catalog with
   variants, the modifier engine (groups/options, priced and applied at order time),
-  orders/payments (cash), inventory deduction, and reporting endpoints
-  (sales summary, sales by product, payment methods, end-of-day, low stock).
-  See `backend/README.md`.
+  orders/payments (cash and simulated card), inventory deduction, and reporting
+  endpoints (sales summary, sales by product, payment methods, end-of-day, low
+  stock). See `backend/README.md`.
 - `frontend/` — a complete **Retail Mode** POS client (React + TypeScript) wired
   to the backend over HTTP: real login, live product/category/customer data,
-  variant + modifier selection, cart, checkout, and a receipt built from the
+  variant + modifier selection, cart, cash/card checkout, a manager reports
+  dashboard, PIN-based quick user switching, and a receipt built from the
   server's response (real order number, server-computed totals).
 
 Verified end-to-end in a browser against a live Postgres-backed API: sign in →
 browse the real catalog → add a product with a priced modifier and a variant
-product → assign a real customer → tender cash → order and payment persist in
-Postgres with correct tax math and inventory deduction → receipt shows the
-server-issued order number.
+product → assign a real customer → tender cash or card → order and payment
+persist in Postgres with correct tax math and inventory deduction → receipt
+shows the server-issued order number and (for card) a masked card number and
+auth code → reports dashboard reflects the same orders across sales, payment
+method, and low-stock views → PIN pad switches the active staff user without
+a full sign-out.
 
 ## What's implemented
 
 - Auth: email/password login (JWT access + refresh tokens), PIN login with
-  lockout after repeated failures, staff PIN directory endpoint
+  lockout after repeated failures, staff PIN directory endpoint, and an
+  in-app PIN quick-switch modal (role-switch without full logout)
 - Product grid with category sidebar and live search (name/SKU), backed by the API
 - Barcode lookup (product or specific variant) via the API
 - Variant selection + the universal modifier engine (required/optional groups,
@@ -33,11 +38,13 @@ server-issued order number.
 - Cart: quantity stepper, per-line notes, per-line percent discounts, remove line
 - Order-level discount (percent or fixed amount)
 - Hold Order / Park Sale (client-side; resumes into the same cart)
-- Tender / Pay: cash payment with quick-cash buttons, exact-amount button, and
-  change-due calculation — the order and payment are created against the real API,
-  inventory is deducted server-side, and the receipt reflects the server's totals
-- Reporting endpoints (sales summary, sales by product, payment methods,
-  end-of-day, low stock) — not yet surfaced in the UI
+- Tender / Pay: cash (quick-cash buttons, exact-amount, change-due) or a
+  simulated card terminal (masked card number, generated auth code) — both
+  create a real order and payment against the API, deduct inventory
+  server-side, and render a receipt from the server's totals
+- Manager Reports dashboard: 30-day sales summary, today's end-of-day
+  breakdown by payment method, sales by product, payment method totals, and
+  low-stock alerts — all live queries against the same database
 
 ## Running locally
 
@@ -61,7 +68,11 @@ Sign in with the credentials the seed script prints (defaults:
 
 ## Next phases
 
-- Card payment integration (Stripe Terminal), offline-first sync
-- Surface reporting endpoints in a manager dashboard view
-- PIN-based quick user switching in the frontend (backend already supports it)
+- Real card payment integration (Stripe Terminal) — today's card flow is a
+  simulated terminal authorization, no real processor is wired up
+- Offline-first sync (local SQLite, mutation queue, conflict resolution) — the
+  biggest remaining piece of the spec
 - Restaurant, Salon, and Repair mode UI + schema additions
+- Loyalty points / store credit / gift card logic (schema has the columns;
+  no ledger or redemption logic yet)
+- Multi-jurisdiction tax engine (currently one flat rate per store)

@@ -112,6 +112,33 @@ export async function payOrderCash(orderId: string, amountCents: number, tendere
   });
 }
 
+export async function payOrderCard(orderId: string, amountCents: number, cardLast4?: string) {
+  return apiFetch<any>(`/api/v1/orders/${orderId}/pay-card`, {
+    method: "POST",
+    body: { amountCents, cardLast4 },
+  });
+}
+
 export async function fetchOrder(orderId: string) {
   return apiFetch<any>(`/api/v1/orders/${orderId}`);
+}
+
+export async function fetchSalesSummary(storeId: string) {
+  return apiFetch<any>(`/api/v1/reports/sales-summary?storeId=${storeId}`);
+}
+
+export async function fetchSalesByProduct(storeId: string) {
+  return apiFetch<{ data: any[] }>(`/api/v1/reports/sales-by-product?storeId=${storeId}`);
+}
+
+export async function fetchPaymentMethodReport(storeId: string) {
+  return apiFetch<{ data: any[] }>(`/api/v1/reports/payment-methods?storeId=${storeId}`);
+}
+
+export async function fetchEndOfDay(storeId: string) {
+  return apiFetch<any>(`/api/v1/reports/end-of-day?storeId=${storeId}`);
+}
+
+export async function fetchLowStock() {
+  return apiFetch<{ data: any[] }>(`/api/v1/reports/low-stock`);
 }

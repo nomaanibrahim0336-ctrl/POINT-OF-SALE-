@@ -203,21 +203,17 @@ export default async function orderRoutes(fastify: FastifyInstance) {
     return rows[0];
   });
 
-  fastify.post<{ Body: { method: string; amountCents: number; tenderedCents?: number } }>(
-    "/api/v1/orders/:id/payments",
-    { onRequest: [fastify.authenticate] },
-    async (request, reply) => {
-      const { id } = request.params as { id: string };
-      const { method, amountCents, tenderedCents } = request.body;
-      const orgId = request.authUser!.organizationId;
-
-      if (!method || amountCents === undefined) {
-        throw new HttpError(400, "bad_request", "method and amountCents are required");
-      }
-
-      const client = await pool.connect();
-      try {
-        await client.query("BEGIN");
+  async function applyPayment(
+    id: string,
+    orgId: string,
+    method: string,
+    amountCents: number,
+    tenderedCents: number | undefined,
+    reference: string | undefined
+  ) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
 
         const orderRes = await client.query(
           `SELECT * FROM orders WHERE id = $1 AND organization_id = $2 FOR UPDATE`,
@@ -232,9 +228,9 @@ export default async function orderRoutes(fastify: FastifyInstance) {
         const changeDueCents = method === "cash" && tenderedCents ? Math.max(0, tenderedCents - amountCents) : 0;
 
         await client.query(
-          `INSERT INTO payments (order_id, method, amount_cents, tendered_cents, change_due_cents)
-           VALUES ($1, $2, $3, $4, $5)`,
-          [id, method, amountCents, tenderedCents ?? null, changeDueCents]
+          `INSERT INTO payments (order_id, method, amount_cents, tendered_cents, change_due_cents, reference)
+           VALUES ($1, $2, $3, $4, $5, $6)`,
+          [id, method, amountCents, tenderedCents ?? null, changeDueCents, reference ?? null]
         );
 
         const newAmountPaid = Number(order.amount_paid_cents) + amountCents;
@@ -270,7 +266,6 @@ export default async function orderRoutes(fastify: FastifyInstance) {
         }
 
         await client.query("COMMIT");
-        reply.code(201);
         return updated.rows[0];
       } catch (err) {
         await client.query("ROLLBACK");
@@ -278,6 +273,47 @@ export default async function orderRoutes(fastify: FastifyInstance) {
       } finally {
         client.release();
       }
+  }
+
+  fastify.post<{ Body: { method: string; amountCents: number; tenderedCents?: number; reference?: string } }>(
+    "/api/v1/orders/:id/payments",
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const { id } = request.params as { id: string };
+      const { method, amountCents, tenderedCents, reference } = request.body;
+      const orgId = request.authUser!.organizationId;
+
+      if (!method || amountCents === undefined) {
+        throw new HttpError(400, "bad_request", "method and amountCents are required");
+      }
+
+      const order = await applyPayment(id, orgId, method, amountCents, tenderedCents, reference);
+      reply.code(201);
+      return order;
+    }
+  );
+
+  // Simulates a card terminal authorization (no real payment processor configured).
+  // Mirrors the spec's integrated-terminal flow: amount + order reference sent to the
+  // terminal, terminal returns an authorization result, POS records the payment.
+  fastify.post<{ Body: { amountCents: number; cardLast4?: string } }>(
+    "/api/v1/orders/:id/pay-card",
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const { id } = request.params as { id: string };
+      const { amountCents, cardLast4 } = request.body;
+      const orgId = request.authUser!.organizationId;
+
+      if (amountCents === undefined) {
+        throw new HttpError(400, "bad_request", "amountCents is required");
+      }
+
+      const authCode = `AUTH-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+      const reference = cardLast4 ? `${authCode} · card ending ${cardLast4}` : authCode;
+
+      const order = await applyPayment(id, orgId, "card", amountCents, undefined, reference);
+      reply.code(201);
+      return { ...order, authCode };
     }
   );
 }

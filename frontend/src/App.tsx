@@ -7,12 +7,16 @@ import ProductGrid from "./components/ProductGrid";
 import Cart from "./components/Cart";
 import ActionBar from "./components/ActionBar";
 import LoginScreen from "./components/LoginScreen";
+import PinSwitchModal from "./components/PinSwitchModal";
+import ReportsDashboard from "./components/ReportsDashboard";
 import "./pos.css";
 
 function PosScreen() {
   const { store, categories, logout } = useAppData();
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [pinSwitchOpen, setPinSwitchOpen] = useState(false);
+  const [reportsOpen, setReportsOpen] = useState(false);
   const taxRate = store ? Number(store.default_tax_rate) : undefined;
 
   return (
@@ -25,12 +29,22 @@ function PosScreen() {
           <div className="cart-column">
             <Cart />
             <ActionBar />
-            <button className="link-btn logout-link" onClick={logout}>
-              Sign out{store ? ` · ${store.name}` : ""}
-            </button>
+            <div className="footer-links">
+              <button className="link-btn" onClick={() => setReportsOpen(true)}>
+                Reports
+              </button>
+              <button className="link-btn" onClick={() => setPinSwitchOpen(true)}>
+                Switch User
+              </button>
+              <button className="link-btn" onClick={logout}>
+                Sign out{store ? ` · ${store.name}` : ""}
+              </button>
+            </div>
           </div>
         </div>
       </div>
+      {pinSwitchOpen && <PinSwitchModal onClose={() => setPinSwitchOpen(false)} />}
+      {reportsOpen && store && <ReportsDashboard storeId={store.id} onClose={() => setReportsOpen(false)} />}
     </PosProvider>
   );
 }

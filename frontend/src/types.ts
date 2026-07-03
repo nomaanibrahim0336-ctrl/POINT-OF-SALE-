@@ -78,5 +78,7 @@ export interface CompletedOrder {
   grandTotal: number;
   amountTendered: number;
   changeDue: number;
-  paymentMethod: "cash";
+  paymentMethod: "cash" | "card";
+  cardAuthCode?: string;
+  cardLast4?: string;
 }
