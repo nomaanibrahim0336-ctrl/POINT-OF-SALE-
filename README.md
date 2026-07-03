@@ -1,13 +1,16 @@
 # OmniPOS
 
-Universal Point of Sale system — Phase 1, frontend-first build.
+Universal Point of Sale system.
 
 ## Status
 
-This phase delivers a complete, working **Retail Mode** POS client (per spec section 9.1),
-built as a React + TypeScript web app so it can run and be verified in any browser. It is
-not yet wired to a backend — all product, customer, and order data is in-memory mock data
-defined in `frontend/src/data/mockData.ts`.
+- `frontend/` — a complete, working **Retail Mode** POS client (per spec section 9.1),
+  built as a React + TypeScript web app. Currently uses in-memory mock data
+  (`frontend/src/data/mockData.ts`); not yet wired to the backend API.
+- `backend/` — Phase 1 foundation API: Node.js/TypeScript/Fastify/PostgreSQL, covering
+  organizations, stores, users/roles, PIN + password auth, customers, product catalog
+  (with variants), and orders/payments (cash). Verified end-to-end (login → browse
+  catalog → create order → cash payment → inventory deducted). See `backend/README.md`.
 
 ## What's implemented
 
@@ -40,7 +43,7 @@ Then open the printed local URL (default `http://localhost:5173`).
 
 ## Next phases
 
-- Backend (Node.js/TypeScript + Fastify + PostgreSQL) implementing the schema
-  and API surface in the OmniPOS spec
+- Wire the frontend to the backend API (replace mock data with real HTTP calls)
 - Card payment integration, offline-first sync, receipts via email/SMS
-- Restaurant, Salon, and Repair mode UI adaptations
+- Modifier engine applied at order time, reporting endpoints
+- Restaurant, Salon, and Repair mode UI + schema additions
