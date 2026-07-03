@@ -1,0 +1,74 @@
+import type { CompletedOrder } from "../types";
+
+export default function ReceiptModal({ order, onClose }: { order: CompletedOrder; onClose: () => void }) {
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal receipt-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="receipt">
+          <h2 className="receipt-store">OmniPOS Demo Store</h2>
+          <p className="muted center">123 Market Street · (555) 010-0000</p>
+          <p className="muted center">
+            Order {order.orderNumber} · {new Date(order.createdAt).toLocaleString()}
+          </p>
+          <p className="muted center">Cashier: Demo Staff</p>
+          {order.cart.customer && <p className="muted center">Customer: {order.cart.customer.name}</p>}
+          <hr />
+          <div className="receipt-lines">
+            {order.cart.lines.map((l) => (
+              <div key={l.lineId} className="receipt-line">
+                <div>
+                  <div>
+                    {l.qty} × {l.name}
+                  </div>
+                  {l.note && <div className="muted small">Note: {l.note}</div>}
+                  {!!l.discountPercent && <div className="muted small">Discount: {l.discountPercent}%</div>}
+                </div>
+                <div>${(l.unitPrice * l.qty * (1 - (l.discountPercent ?? 0) / 100)).toFixed(2)}</div>
+              </div>
+            ))}
+          </div>
+          <hr />
+          <div className="receipt-line">
+            <span>Subtotal</span>
+            <span>${order.subtotal.toFixed(2)}</span>
+          </div>
+          <div className="receipt-line">
+            <span>Discount</span>
+            <span>-${order.discountTotal.toFixed(2)}</span>
+          </div>
+          <div className="receipt-line">
+            <span>Tax</span>
+            <span>${order.taxTotal.toFixed(2)}</span>
+          </div>
+          <div className="receipt-line grand">
+            <span>Total</span>
+            <span>${order.grandTotal.toFixed(2)}</span>
+          </div>
+          <hr />
+          <div className="receipt-line">
+            <span>Cash Tendered</span>
+            <span>${order.amountTendered.toFixed(2)}</span>
+          </div>
+          <div className="receipt-line">
+            <span>Change Due</span>
+            <span>${order.changeDue.toFixed(2)}</span>
+          </div>
+          {order.cart.customer && (
+            <p className="muted center small">
+              Loyalty points earned: {Math.floor(order.grandTotal)}
+            </p>
+          )}
+          <p className="muted center small">Thank you for shopping with us!</p>
+        </div>
+        <div className="modal-actions">
+          <button className="btn secondary" onClick={() => window.print()}>
+            Print
+          </button>
+          <button className="btn primary" onClick={onClose}>
+            New Sale
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
