@@ -18,7 +18,13 @@ const QUICK_CASH = [5, 10, 20, 50, 100];
 
 type Tender = "cash" | "card" | "store_credit";
 
-export default function CheckoutModal({ onClose }: { onClose: () => void }) {
+export default function CheckoutModal({
+  onClose,
+  appointmentId,
+}: {
+  onClose: () => void;
+  appointmentId?: string;
+}) {
   const { state, dispatch, totals } = usePos();
   const { store } = useAppData();
   const taxRate = store ? Number(store.default_tax_rate) : 0.08;
@@ -98,6 +104,7 @@ export default function CheckoutModal({ onClose }: { onClose: () => void }) {
       orderDiscountPercent: state.cart.orderDiscount.type === "percent" ? state.cart.orderDiscount.value : undefined,
       discountCode: appliedCode?.code,
       redeemPoints: pointsNum > 0 ? pointsNum : undefined,
+      appointmentId,
       lines: state.cart.lines.map((l) => ({
         productId: l.productId,
         variantId: l.variantId,

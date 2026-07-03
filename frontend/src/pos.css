@@ -985,3 +985,127 @@
   align-items: center;
   margin-top: 6px;
 }
+
+/* Salon mode */
+.salon-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.calendar-screen {
+  flex: 1.4;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 16px 20px;
+  background: #fff;
+  border-right: 1px solid #e2e2ea;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.calendar-date-nav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.calendar-date-nav input[type="date"] {
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.calendar-grid {
+  position: relative;
+  display: flex;
+  border-top: 1px solid #eee;
+}
+
+.calendar-time-col {
+  position: relative;
+  width: 56px;
+  flex-shrink: 0;
+}
+
+.calendar-hour-mark {
+  position: absolute;
+  font-size: 11px;
+  color: #999;
+  transform: translateY(-50%);
+}
+
+.calendar-provider-col {
+  flex: 1;
+  position: relative;
+  border-left: 1px solid #eee;
+  min-width: 160px;
+}
+
+.calendar-provider-header {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  padding: 6px 8px;
+  font-weight: 600;
+  font-size: 13px;
+  border-top: 3px solid #4f7cff;
+  border-bottom: 1px solid #eee;
+  z-index: 1;
+}
+
+.calendar-provider-lane {
+  position: relative;
+  height: 100%;
+}
+
+.calendar-appt {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 6px;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  font-size: 12px;
+}
+
+.calendar-appt.status-completed {
+  opacity: 0.5;
+}
+
+.calendar-appt-name {
+  font-weight: 700;
+}
+
+.calendar-appt-services {
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+.salon-catalog-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.salon-catalog-search {
+  padding: 10px 16px;
+  border-bottom: 1px solid #e2e2ea;
+}
+
+.salon-catalog-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}

@@ -45,6 +45,10 @@ export default function LoginScreen() {
           Restaurant demo — owner@omnipos-bistro.demo / BistroOwner123!
           <br />
           Restaurant demo — server@omnipos-bistro.demo / BistroServer123!
+          <br />
+          Salon demo — owner@omnipos-salon.demo / SalonOwner123!
+          <br />
+          Salon demo — stylist1@omnipos-salon.demo / Stylist1Pass!
         </p>
       </form>
     </div>

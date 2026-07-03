@@ -2,14 +2,15 @@
 
 Universal Point of Sale system.
 
-## Status: Retail Mode + Restaurant Mode, both fully wired
+## Status: Retail, Restaurant, and Salon Modes, all fully wired
 
 - `backend/` — Node.js/TypeScript/Fastify/PostgreSQL API: organizations, stores,
   users/roles (PIN + password auth via JWT), customers, product catalog with
   variants, the modifier engine, orders/payments (cash, simulated card, store
   credit), inventory deduction, loyalty points, store credit, discount codes,
-  digital receipts, reporting, and — new — restaurant tables/dining sessions
-  and a kitchen order flow. See `backend/README.md`.
+  digital receipts, reporting, restaurant tables/dining sessions with a kitchen
+  order flow, and — new — salon service providers and appointment booking.
+  See `backend/README.md`.
 - `frontend/` — the client adapts at login based on the organization's
   `business_type`:
   - **Retail** — product grid, cart, variant/modifier picker, cash/card/store-credit
@@ -17,14 +18,19 @@ Universal Point of Sale system.
   - **Restaurant** — a floor plan of tables, multi-round table ordering (add
     items over several visits to the same tab), "Send to Kitchen", a live
     Kitchen Display System, and "Pay & Close Table".
+  - **Salon** — a per-provider daily appointment calendar, a booking flow with
+    conflict detection, and a walk-in/checkout cart that auto-fills from a
+    booked appointment's services (with retail product upsell) and reuses
+    the same cash/card/discount/loyalty checkout as Retail.
 
-Verified end-to-end in a browser against a live Postgres-backed API for both
-modes: a retail cash/card/store-credit sale with a discount code and loyalty
-redemption; and a full restaurant service loop — open a table, order two
-rounds (one with a modifier), send both to the kitchen, watch the ticket
-appear on the KDS grouped by table, bump it through preparing/ready/served,
-pay the bill, and watch the table flip to "needs cleaning" and back to
-available.
+Verified end-to-end in a browser against a live Postgres-backed API for all
+three modes: a retail cash/card/store-credit sale with a discount code and
+loyalty redemption; a full restaurant service loop (open a table, order two
+rounds, send to the kitchen, bump the KDS ticket through preparing/ready/served,
+pay, table flips to "needs cleaning"); and a full salon loop (book an
+appointment, see it conflict-check and render on the per-stylist calendar,
+check it out into a cart pre-seeded with its services, add a retail upsell
+item, pay, and watch the appointment fade to "completed" on the calendar).
 
 ## What's implemented
 
@@ -62,6 +68,18 @@ available.
   existing order, then closes the session and marks the table for cleaning
 - Table transfer endpoint exists on the backend (not yet wired to a frontend action)
 
+**Salon Mode**
+- Daily calendar with one column per service provider (stylist), appointment
+  blocks positioned by start time and colored per provider
+- Booking a service computes appointment duration from the sum of the
+  selected services' `duration_minutes` and rejects overlapping bookings for
+  the same provider
+- "Check Out" on an appointment seeds a cart with its services (and its
+  customer), where retail products can be added before paying with the same
+  cash/card/discount/loyalty checkout as Retail Mode; on full payment the
+  appointment is marked "completed" and linked to the order
+- Walk-in sales use the same catalog/cart without an appointment
+
 ## Running locally
 
 ```bash
@@ -72,6 +90,7 @@ cp .env.example .env      # defaults to a local Postgres at localhost:5432/omnip
 npm run migrate
 npm run seed               # retail demo org + catalog + customers
 npm run seed:restaurant    # restaurant demo org + menu + tables
+npm run seed:salon         # salon demo org + services + stylists
 npm run dev                 # http://localhost:3000
 
 # 2. Frontend (separate terminal)
@@ -80,10 +99,8 @@ npm install
 npm run dev                 # http://localhost:5173, calls the backend via VITE_API_URL
 ```
 
-The login screen shows credentials for both demo organizations — sign in
-with the retail owner/cashier logins to see Retail Mode, or the bistro
-owner/server logins to see Restaurant Mode (the UI adapts automatically
-based on which organization you log into).
+The login screen shows credentials for all three demo organizations — the UI
+adapts automatically based on which organization you log into.
 
 ## Next phases
 
@@ -92,7 +109,9 @@ based on which organization you log into).
 - Real email/SMS delivery for receipts (today's send is simulated/logged only)
 - Offline-first sync (local SQLite, mutation queue, conflict resolution) — the
   biggest remaining piece of the spec
-- Salon and Repair mode UI + schema additions (Restaurant mode is now done)
+- Repair mode UI + schema additions (Retail, Restaurant, Salon are now done)
 - Gift cards (loyalty points and store credit are done; gift cards are not)
 - Multi-jurisdiction tax engine (currently one flat rate per store)
 - Course-timing controls and a table-transfer UI action (backend supports both)
+- Service-provider availability schedules / blocked time slots (today's
+  conflict check only looks at existing appointments, not working hours)

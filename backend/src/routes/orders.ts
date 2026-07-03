@@ -113,10 +113,12 @@ export default async function orderRoutes(fastify: FastifyInstance) {
       orderDiscountPercent?: number;
       discountCode?: string;
       redeemPoints?: number;
+      appointmentId?: string;
     };
   }>("/api/v1/orders", { onRequest: [fastify.authenticate] }, async (request, reply) => {
     const orgId = request.authUser!.organizationId;
-    const { storeId, customerId, lines, orderDiscountPercent = 0, discountCode, redeemPoints = 0 } = request.body;
+    const { storeId, customerId, lines, orderDiscountPercent = 0, discountCode, redeemPoints = 0, appointmentId } =
+      request.body;
     if (!storeId || !lines || lines.length === 0) {
       throw new HttpError(400, "bad_request", "storeId and at least one line item are required");
     }
@@ -196,8 +198,8 @@ export default async function orderRoutes(fastify: FastifyInstance) {
       const orderRes = await client.query(
         `INSERT INTO orders (organization_id, store_id, order_number, customer_id, staff_user_id, status,
                               subtotal_cents, discount_total_cents, tax_total_cents, grand_total_cents,
-                              discount_code_id, loyalty_points_redeemed)
-         VALUES ($1, $2, $3, $4, $5, 'pending', $6, $7, $8, $9, $10, $11) RETURNING *`,
+                              discount_code_id, loyalty_points_redeemed, appointment_id)
+         VALUES ($1, $2, $3, $4, $5, 'pending', $6, $7, $8, $9, $10, $11, $12) RETURNING *`,
         [
           orgId,
           storeId,
@@ -210,6 +212,7 @@ export default async function orderRoutes(fastify: FastifyInstance) {
           grandTotalCents,
           discountCodeId,
           redeemPoints,
+          appointmentId ?? null,
         ]
       );
       const order = orderRes.rows[0];
@@ -377,6 +380,13 @@ export default async function orderRoutes(fastify: FastifyInstance) {
               );
             }
             await client.query(`UPDATE orders SET loyalty_points_earned = $1 WHERE id = $2`, [earned, id]);
+          }
+
+          if (order.appointment_id) {
+            await client.query(
+              `UPDATE appointments SET status = 'completed', order_id = $2, updated_at = now() WHERE id = $1`,
+              [order.appointment_id, id]
+            );
           }
         }
 

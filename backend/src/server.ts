@@ -15,6 +15,7 @@ import reportRoutes from "./routes/reports";
 import discountCodeRoutes from "./routes/discountCodes";
 import receiptRoutes from "./routes/receipts";
 import tableRoutes from "./routes/tables";
+import appointmentRoutes from "./routes/appointments";
 import { HttpError, errorBody } from "./utils/http";
 
 const fastify = Fastify({ logger: true });
@@ -43,6 +44,7 @@ async function main() {
   await fastify.register(discountCodeRoutes);
   await fastify.register(receiptRoutes);
   await fastify.register(tableRoutes);
+  await fastify.register(appointmentRoutes);
 
   fastify.get("/health", async () => ({ status: "ok" }));
 

@@ -4,7 +4,12 @@ import HeldOrdersModal from "./HeldOrdersModal";
 import CheckoutModal from "./CheckoutModal";
 import type { DiscountType } from "../types";
 
-export default function ActionBar() {
+interface Props {
+  appointmentId?: string;
+  onCheckoutClosed?: () => void;
+}
+
+export default function ActionBar({ appointmentId, onCheckoutClosed }: Props = {}) {
   const { state, dispatch, totals } = usePos();
   const [discountOpen, setDiscountOpen] = useState(false);
   const [discountType, setDiscountType] = useState<DiscountType>(state.cart.orderDiscount.type);
@@ -97,7 +102,15 @@ export default function ActionBar() {
       )}
 
       {heldOpen && <HeldOrdersModal onClose={() => setHeldOpen(false)} />}
-      {checkoutOpen && <CheckoutModal onClose={() => setCheckoutOpen(false)} />}
+      {checkoutOpen && (
+        <CheckoutModal
+          appointmentId={appointmentId}
+          onClose={() => {
+            setCheckoutOpen(false);
+            onCheckoutClosed?.();
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -12,6 +12,7 @@
     "migrate": "ts-node src/db/migrate.ts",
     "seed": "ts-node src/db/seed.ts",
     "seed:restaurant": "ts-node src/db/seedRestaurant.ts",
+    "seed:salon": "ts-node src/db/seedSalon.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

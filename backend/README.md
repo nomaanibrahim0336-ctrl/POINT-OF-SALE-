@@ -1,7 +1,7 @@
 # OmniPOS Backend
 
 Node.js + TypeScript + Fastify + PostgreSQL implementation covering the core
-POS engine plus Retail and Restaurant business-segment adaptations.
+POS engine plus Retail, Restaurant, and Salon business-segment adaptations.
 
 ## Setup
 
@@ -12,10 +12,11 @@ cp .env.example .env      # edit DATABASE_URL / JWT_SECRET as needed
 npm run migrate            # applies SQL migrations in src/db/migrations
 npm run seed                # seeds a retail demo organization, store, users, catalog, customers
 npm run seed:restaurant     # seeds a restaurant demo organization, menu, and floor plan
+npm run seed:salon          # seeds a salon demo organization, services, and stylists
 npm run dev                  # starts the API on http://localhost:3000
 ```
 
-Both seed scripts print demo login credentials (password and PIN).
+All seed scripts print demo login credentials (password and PIN).
 
 ## Verified end-to-end
 
@@ -25,11 +26,12 @@ Both seed scripts print demo login credentials (password and PIN).
 - `GET /api/v1/products` returns the catalog with variants nested; modifier groups are
   fetched per-product via `GET /api/v1/products/:id/modifier-groups`
 - `POST /api/v1/orders` creates an order from cart lines (with optional per-line
-  modifiers, a discount code, and/or loyalty points to redeem), computing
-  subtotal/discount/tax/total server-side using the store's tax rate
+  modifiers, a discount code, loyalty points to redeem, and/or an appointmentId),
+  computing subtotal/discount/tax/total server-side using the store's tax rate
 - `POST /api/v1/orders/:id/payments` (cash, card via `/pay-card`, or `store_credit`)
   records the payment, marks the order paid, deducts inventory, settles the discount
-  code's usage count, and posts loyalty earn/redeem entries — all in one transaction
+  code's usage count, posts loyalty earn/redeem entries, and completes any linked
+  appointment — all in one transaction
 - `GET/POST /api/v1/customers/:id/loyalty` and `/store-credit` — balance + ledger,
   plus manual adjustment endpoints
 - `GET/POST /api/v1/discount-codes` and `/discount-codes/validate` — percent/amount
@@ -51,11 +53,21 @@ Both seed scripts print demo login credentials (password and PIN).
   `dirty`; rejects if the order isn't fully paid
 - `POST /api/v1/tables/:id/transfer` — moves an active session to a different table
 
+**Salon**
+- `GET/POST /api/v1/service-providers` — list/create providers (linked to a `users` row)
+- `GET /api/v1/appointments?storeId=&date=` — day's appointments with nested services
+- `POST /api/v1/appointments` — books an appointment; duration is the sum of the
+  selected services' `duration_minutes`, and the provider's existing appointments
+  are checked for a time overlap before insert
+- `PUT /api/v1/appointments/:id` — update status/notes; `DELETE` cancels
+- Checkout ties back via `orders.appointment_id` — paying the order in full marks
+  the appointment `completed` and records `appointments.order_id`
+
 ## What's not built yet
 
 Real card payment and email/SMS provider integrations (both are currently simulated),
-offline sync endpoints, gift cards, Salon and Repair mode, and a multi-jurisdiction
-tax engine. See the root README's phase breakdown.
+offline sync endpoints, gift cards, Repair mode, service-provider availability/blocked
+time slots, and a multi-jurisdiction tax engine. See the root README's phase breakdown.
 
 ## Schema
 
@@ -66,3 +78,5 @@ tax engine. See the root README's phase breakdown.
   discount_codes, receipts
 - `003_restaurant_mode.sql` — restaurant_tables, table_sessions, plus
   `orders.table_session_id` and course/kitchen-status columns on order_line_items
+- `004_salon_mode.sql` — service_providers, appointments, appointment_services, plus
+  `orders.appointment_id`

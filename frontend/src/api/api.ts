@@ -103,6 +103,7 @@ export async function createOrder(params: {
   orderDiscountPercent?: number;
   discountCode?: string;
   redeemPoints?: number;
+  appointmentId?: string;
 }) {
   return apiFetch<any>("/api/v1/orders", { method: "POST", body: params });
 }
@@ -210,4 +211,33 @@ export async function fetchKitchenOrders(storeId: string) {
 
 export async function updateLineKitchenStatus(lineId: string, status: string) {
   return apiFetch<any>(`/api/v1/order-line-items/${lineId}/kitchen-status`, { method: "PUT", body: { status } });
+}
+
+// --- Salon mode: service providers & appointments ---
+
+export async function fetchServiceProviders() {
+  return apiFetch<{ data: any[] }>(`/api/v1/service-providers`);
+}
+
+export async function fetchAppointments(storeId: string, date: string) {
+  return apiFetch<{ data: any[] }>(`/api/v1/appointments?storeId=${storeId}&date=${date}`);
+}
+
+export async function createAppointment(params: {
+  storeId: string;
+  serviceProviderId: string;
+  customerId?: string;
+  startAt: string;
+  services: Array<{ productId: string }>;
+  notes?: string;
+}) {
+  return apiFetch<any>(`/api/v1/appointments`, { method: "POST", body: params });
+}
+
+export async function updateAppointment(id: string, params: { status?: string; notes?: string }) {
+  return apiFetch<any>(`/api/v1/appointments/${id}`, { method: "PUT", body: params });
+}
+
+export async function cancelAppointment(id: string) {
+  return apiFetch<any>(`/api/v1/appointments/${id}`, { method: "DELETE" });
 }

@@ -12,6 +12,7 @@ import ReportsDashboard from "./components/ReportsDashboard";
 import FloorPlanScreen from "./components/FloorPlanScreen";
 import TableOrderScreen from "./components/TableOrderScreen";
 import KitchenDisplay from "./components/KitchenDisplay";
+import SalonScreen from "./components/SalonScreen";
 import "./pos.css";
 
 function RetailPosScreen() {
@@ -107,7 +108,9 @@ function AppShell() {
   const { auth, loading, businessType } = useAppData();
   if (!auth) return <LoginScreen />;
   if (loading) return <div className="loading-screen">Loading store…</div>;
-  return businessType === "restaurant" ? <RestaurantPosScreen /> : <RetailPosScreen />;
+  if (businessType === "restaurant") return <RestaurantPosScreen />;
+  if (businessType === "salon") return <SalonScreen />;
+  return <RetailPosScreen />;
 }
 
 export default function App() {
