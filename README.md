@@ -2,14 +2,15 @@
 
 Universal Point of Sale system.
 
-## Status: Retail, Restaurant, and Salon Modes, all fully wired
+## Status: All four business segments — Retail, Restaurant, Salon, Repair — fully wired
 
 - `backend/` — Node.js/TypeScript/Fastify/PostgreSQL API: organizations, stores,
   users/roles (PIN + password auth via JWT), customers, product catalog with
   variants, the modifier engine, orders/payments (cash, simulated card, store
   credit), inventory deduction, loyalty points, store credit, discount codes,
   digital receipts, reporting, restaurant tables/dining sessions with a kitchen
-  order flow, and — new — salon service providers and appointment booking.
+  order flow, salon service providers and appointment booking, and — new —
+  repair-shop work orders with a device-tracking status pipeline.
   See `backend/README.md`.
 - `frontend/` — the client adapts at login based on the organization's
   `business_type`:
@@ -22,19 +23,25 @@ Universal Point of Sale system.
     conflict detection, and a walk-in/checkout cart that auto-fills from a
     booked appointment's services (with retail product upsell) and reuses
     the same cash/card/discount/loyalty checkout as Retail.
+  - **Repair** — a Kanban board of work orders by status, a device-intake
+    form, and a work order screen for adding parts/labor over multiple visits
+    before "Pay & Deliver".
 
 Verified end-to-end in a browser against a live Postgres-backed API for all
-three modes: a retail cash/card/store-credit sale with a discount code and
+four modes: a retail cash/card/store-credit sale with a discount code and
 loyalty redemption; a full restaurant service loop (open a table, order two
 rounds, send to the kitchen, bump the KDS ticket through preparing/ready/served,
-pay, table flips to "needs cleaning"); and a full salon loop (book an
-appointment, see it conflict-check and render on the per-stylist calendar,
-check it out into a cart pre-seeded with its services, add a retail upsell
-item, pay, and watch the appointment fade to "completed" on the calendar).
+pay, table flips to "needs cleaning"); a full salon loop (book an appointment,
+see it conflict-check and render on the per-stylist calendar, check it out
+into a cart pre-seeded with its services, add a retail upsell item, pay, and
+watch the appointment fade to "completed"); and a full repair loop (intake a
+device, add a diagnostic fee, progress through diagnosing → in progress,
+add a part, pay, and watch the ticket auto-flip to "delivered" with the
+part's inventory deducted).
 
 ## What's implemented
 
-**Core (both modes)**
+**Core (all modes)**
 - Auth: email/password login (JWT access + refresh tokens), PIN login with
   lockout after repeated failures, staff PIN directory endpoint, and an
   in-app PIN quick-switch modal (role-switch without full logout)
@@ -80,6 +87,19 @@ item, pay, and watch the appointment fade to "completed" on the calendar).
   appointment is marked "completed" and linked to the order
 - Walk-in sales use the same catalog/cart without an appointment
 
+**Repair Mode**
+- Kanban board of active work orders (Checked In, Diagnosing, Awaiting Parts,
+  In Progress, Ready for Pickup), one card per ticket with customer/device/
+  days-in-shop/running total
+- Intake form captures device type/brand/model/serial number, condition,
+  accessories received, and the reported problem
+- Adding parts/labor to a ticket works the same way as a restaurant tab or
+  salon checkout: the order is created on first use and totals recomputed as
+  more items are added across multiple visits/diagnosis stages
+- "Pay & Deliver" reuses the cash/card payment flow; on full payment the
+  ticket automatically moves to "Delivered" and drops off the active board,
+  and any parts used are deducted from inventory
+
 ## Running locally
 
 ```bash
@@ -91,6 +111,7 @@ npm run migrate
 npm run seed               # retail demo org + catalog + customers
 npm run seed:restaurant    # restaurant demo org + menu + tables
 npm run seed:salon         # salon demo org + services + stylists
+npm run seed:repair        # repair shop demo org + parts + services
 npm run dev                 # http://localhost:3000
 
 # 2. Frontend (separate terminal)
@@ -99,7 +120,7 @@ npm install
 npm run dev                 # http://localhost:5173, calls the backend via VITE_API_URL
 ```
 
-The login screen shows credentials for all three demo organizations — the UI
+The login screen shows credentials for all four demo organizations — the UI
 adapts automatically based on which organization you log into.
 
 ## Next phases
@@ -108,10 +129,11 @@ adapts automatically based on which organization you log into.
   simulated terminal authorization, no real processor is wired up
 - Real email/SMS delivery for receipts (today's send is simulated/logged only)
 - Offline-first sync (local SQLite, mutation queue, conflict resolution) — the
-  biggest remaining piece of the spec
-- Repair mode UI + schema additions (Retail, Restaurant, Salon are now done)
+  biggest remaining piece of the spec, and the last major unbuilt item from
+  the original specification
 - Gift cards (loyalty points and store credit are done; gift cards are not)
 - Multi-jurisdiction tax engine (currently one flat rate per store)
 - Course-timing controls and a table-transfer UI action (backend supports both)
 - Service-provider availability schedules / blocked time slots (today's
   conflict check only looks at existing appointments, not working hours)
+- Customer signature capture and a printed work-order ticket for Repair Mode

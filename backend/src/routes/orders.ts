@@ -388,6 +388,17 @@ export default async function orderRoutes(fastify: FastifyInstance) {
               [order.appointment_id, id]
             );
           }
+
+          if (order.work_order_id) {
+            await client.query(
+              `UPDATE work_orders SET status = 'delivered', updated_at = now() WHERE id = $1`,
+              [order.work_order_id]
+            );
+            await client.query(
+              `INSERT INTO work_order_status_history (work_order_id, status) VALUES ($1, 'delivered')`,
+              [order.work_order_id]
+            );
+          }
         }
 
         const final = await client.query(`SELECT * FROM orders WHERE id = $1`, [id]);

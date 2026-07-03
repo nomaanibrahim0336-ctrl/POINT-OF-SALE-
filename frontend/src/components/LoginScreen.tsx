@@ -49,6 +49,10 @@ export default function LoginScreen() {
           Salon demo — owner@omnipos-salon.demo / SalonOwner123!
           <br />
           Salon demo — stylist1@omnipos-salon.demo / Stylist1Pass!
+          <br />
+          Repair demo — owner@omnipos-repair.demo / RepairOwner123!
+          <br />
+          Repair demo — tech@omnipos-repair.demo / TechPass123!
         </p>
       </form>
     </div>

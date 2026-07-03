@@ -241,3 +241,36 @@ export async function updateAppointment(id: string, params: { status?: string; n
 export async function cancelAppointment(id: string) {
   return apiFetch<any>(`/api/v1/appointments/${id}`, { method: "DELETE" });
 }
+
+// --- Repair mode: work orders ---
+
+export async function fetchWorkOrders(storeId: string, status?: string) {
+  const qs = status ? `&status=${status}` : "";
+  return apiFetch<{ data: any[] }>(`/api/v1/work-orders?storeId=${storeId}${qs}`);
+}
+
+export async function fetchWorkOrder(id: string) {
+  return apiFetch<any>(`/api/v1/work-orders/${id}`);
+}
+
+export async function createWorkOrder(params: {
+  storeId: string;
+  customerId?: string;
+  deviceType: string;
+  brand?: string;
+  model?: string;
+  serialNumber?: string;
+  conditionNotes?: string;
+  accessories?: string;
+  problemDescription?: string;
+}) {
+  return apiFetch<any>(`/api/v1/work-orders`, { method: "POST", body: params });
+}
+
+export async function updateWorkOrderStatus(id: string, status: string) {
+  return apiFetch<any>(`/api/v1/work-orders/${id}`, { method: "PUT", body: { status } });
+}
+
+export async function addWorkOrderItems(id: string, lines: CreateOrderLine[]) {
+  return apiFetch<any>(`/api/v1/work-orders/${id}/items`, { method: "POST", body: { lines } });
+}

@@ -1,7 +1,7 @@
 # OmniPOS Backend
 
 Node.js + TypeScript + Fastify + PostgreSQL implementation covering the core
-POS engine plus Retail, Restaurant, and Salon business-segment adaptations.
+POS engine plus Retail, Restaurant, Salon, and Repair business-segment adaptations.
 
 ## Setup
 
@@ -13,6 +13,7 @@ npm run migrate            # applies SQL migrations in src/db/migrations
 npm run seed                # seeds a retail demo organization, store, users, catalog, customers
 npm run seed:restaurant     # seeds a restaurant demo organization, menu, and floor plan
 npm run seed:salon          # seeds a salon demo organization, services, and stylists
+npm run seed:repair         # seeds a repair shop demo organization, parts, and services
 npm run dev                  # starts the API on http://localhost:3000
 ```
 
@@ -63,11 +64,25 @@ All seed scripts print demo login credentials (password and PIN).
 - Checkout ties back via `orders.appointment_id` — paying the order in full marks
   the appointment `completed` and records `appointments.order_id`
 
+**Repair**
+- `GET /api/v1/work-orders?storeId=&status=` — list tickets, optionally filtered by status
+- `POST /api/v1/work-orders` — intake: device type/brand/model/serial number,
+  condition, accessories, problem description; assigns a sequential ticket number
+- `PUT /api/v1/work-orders/:id` — update status (checked_in → diagnosing →
+  awaiting_parts → in_progress → ready_for_pickup → delivered/no_fix) or estimated
+  completion date; every status change is appended to `work_order_status_history`
+- `POST /api/v1/work-orders/:id/items` — adds parts/labor line items, creating the
+  order on first use and recomputing totals on each subsequent call (shares the
+  same `recomputeOrderTotals` helper as the restaurant table-tab flow)
+- Paying the linked order in full (via the existing `/orders/:id/payments`) marks
+  the work order `delivered` automatically and deducts any parts used from inventory
+
 ## What's not built yet
 
 Real card payment and email/SMS provider integrations (both are currently simulated),
-offline sync endpoints, gift cards, Repair mode, service-provider availability/blocked
-time slots, and a multi-jurisdiction tax engine. See the root README's phase breakdown.
+offline sync endpoints, gift cards, service-provider availability/blocked time slots,
+customer signature capture, and a multi-jurisdiction tax engine. See the root
+README's phase breakdown.
 
 ## Schema
 
@@ -80,3 +95,5 @@ time slots, and a multi-jurisdiction tax engine. See the root README's phase bre
   `orders.table_session_id` and course/kitchen-status columns on order_line_items
 - `004_salon_mode.sql` — service_providers, appointments, appointment_services, plus
   `orders.appointment_id`
+- `005_repair_mode.sql` — work_orders, work_order_status_history, plus
+  `orders.work_order_id`

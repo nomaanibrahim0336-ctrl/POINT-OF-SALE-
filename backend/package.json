@@ -13,6 +13,7 @@
     "seed": "ts-node src/db/seed.ts",
     "seed:restaurant": "ts-node src/db/seedRestaurant.ts",
     "seed:salon": "ts-node src/db/seedSalon.ts",
+    "seed:repair": "ts-node src/db/seedRepair.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

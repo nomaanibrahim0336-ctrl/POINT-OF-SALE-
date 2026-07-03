@@ -1109,3 +1109,85 @@
   display: flex;
   overflow: hidden;
 }
+
+/* Repair mode */
+.wo-board-screen {
+  flex: 1;
+  overflow: auto;
+  padding: 16px 20px;
+  background: #f2f3f7;
+}
+
+.wo-board-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.wo-board-columns {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  overflow-x: auto;
+}
+
+.wo-column {
+  flex: 1;
+  min-width: 200px;
+  background: #fff;
+  border-radius: 10px;
+  border: 1px solid #e2e2ea;
+}
+
+.wo-column-header {
+  padding: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  border-bottom: 1px solid #e2e2ea;
+  text-align: center;
+}
+
+.wo-column-body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 100px;
+}
+
+.wo-card {
+  border: 1px solid #e2e2ea;
+  border-radius: 8px;
+  padding: 8px;
+  background: #f8f8fb;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wo-card-ticket {
+  font-weight: 700;
+  font-size: 13px;
+  color: #4f7cff;
+}
+
+.wo-card-customer {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.wo-card-total {
+  margin-top: 4px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.wo-detail-info {
+  padding: 10px 16px;
+  border-bottom: 1px solid #e2e2ea;
+  font-size: 13px;
+}
+
+.wo-status-select {
+  margin-top: 8px;
+}
