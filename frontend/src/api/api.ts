@@ -1,0 +1,117 @@
+import { apiFetch, decodeJwt, setTokens, clearTokens, getAccessToken } from "./client";
+import type { ApiCategory, ApiCustomer, ApiModifierGroup, ApiProduct, ApiStore } from "./types";
+
+export interface AuthTokenPayload {
+  userId: string;
+  organizationId: string;
+  roleId: string | null;
+}
+
+export function currentAuthPayload(): AuthTokenPayload | null {
+  const token = getAccessToken();
+  if (!token) return null;
+  try {
+    return decodeJwt<AuthTokenPayload>(token);
+  } catch {
+    return null;
+  }
+}
+
+export async function loginWithPassword(email: string, password: string) {
+  const data = await apiFetch<{ accessToken: string; refreshToken: string }>("/api/v1/auth/login", {
+    method: "POST",
+    body: { email, password },
+    auth: false,
+  });
+  setTokens(data.accessToken, data.refreshToken);
+  return currentAuthPayload()!;
+}
+
+export async function pinLoginDirectory(organizationId: string) {
+  const res = await apiFetch<{ data: Array<{ id: string; full_name: string; display_name: string | null }> }>(
+    `/api/v1/users/pin-login-directory?organizationId=${organizationId}`,
+    { auth: false }
+  );
+  return res.data;
+}
+
+export async function loginWithPin(organizationId: string, userId: string, pin: string) {
+  const data = await apiFetch<{ accessToken: string; refreshToken: string }>("/api/v1/auth/pin-login", {
+    method: "POST",
+    body: { organizationId, userId, pin },
+    auth: false,
+  });
+  setTokens(data.accessToken, data.refreshToken);
+  return currentAuthPayload()!;
+}
+
+export function logout() {
+  clearTokens();
+}
+
+export async function fetchOrganizationStores(organizationId: string): Promise<ApiStore[]> {
+  const res = await apiFetch<{ data: ApiStore[] }>(`/api/v1/organizations/${organizationId}/stores`);
+  return res.data;
+}
+
+export async function fetchCategories(): Promise<ApiCategory[]> {
+  const res = await apiFetch<{ data: ApiCategory[] }>("/api/v1/categories");
+  return res.data;
+}
+
+export async function fetchProducts(params: { search?: string; categoryId?: string } = {}): Promise<ApiProduct[]> {
+  const qs = new URLSearchParams();
+  if (params.search) qs.set("search", params.search);
+  if (params.categoryId) qs.set("categoryId", params.categoryId);
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  const res = await apiFetch<{ data: ApiProduct[] }>(`/api/v1/products${suffix}`);
+  return res.data;
+}
+
+export async function lookupProductByBarcode(barcode: string) {
+  return apiFetch<{ product: ApiProduct; variant: ApiProduct["variants"][number] | null }>(
+    `/api/v1/products/lookup/${encodeURIComponent(barcode)}`
+  );
+}
+
+export async function fetchProductModifierGroups(productId: string): Promise<ApiModifierGroup[]> {
+  const res = await apiFetch<{ data: ApiModifierGroup[] }>(`/api/v1/products/${productId}/modifier-groups`);
+  return res.data;
+}
+
+export async function fetchCustomers(search?: string): Promise<ApiCustomer[]> {
+  const qs = search ? `?search=${encodeURIComponent(search)}` : "";
+  const res = await apiFetch<{ data: ApiCustomer[] }>(`/api/v1/customers${qs}`);
+  return res.data;
+}
+
+export interface CreateOrderLine {
+  productId: string;
+  variantId?: string;
+  name: string;
+  quantity: number;
+  unitPriceCents: number;
+  discountPercent?: number;
+  note?: string;
+  modifiers?: Array<{ modifierOptionId: string; name: string; priceDeltaCents: number }>;
+}
+
+export async function createOrder(params: {
+  storeId: string;
+  customerId?: string;
+  lines: CreateOrderLine[];
+  orderDiscountPercent?: number;
+}) {
+  return apiFetch<any>("/api/v1/orders", { method: "POST", body: params });
+}
+
+export async function payOrderCash(orderId: string, amountCents: number, tenderedCents: number) {
+  return apiFetch<any>(`/api/v1/orders/${orderId}/payments`, {
+    method: "POST",
+    body: { method: "cash", amountCents, tenderedCents },
+  });
+}
+
+export async function fetchOrder(orderId: string) {
+  return apiFetch<any>(`/api/v1/orders/${orderId}`);
+}

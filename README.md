@@ -2,48 +2,66 @@
 
 Universal Point of Sale system.
 
-## Status
+## Status: end-to-end Retail Mode, fully wired
 
-- `frontend/` — a complete, working **Retail Mode** POS client (per spec section 9.1),
-  built as a React + TypeScript web app. Currently uses in-memory mock data
-  (`frontend/src/data/mockData.ts`); not yet wired to the backend API.
-- `backend/` — Phase 1 foundation API: Node.js/TypeScript/Fastify/PostgreSQL, covering
-  organizations, stores, users/roles, PIN + password auth, customers, product catalog
-  (with variants), and orders/payments (cash). Verified end-to-end (login → browse
-  catalog → create order → cash payment → inventory deducted). See `backend/README.md`.
+- `backend/` — Node.js/TypeScript/Fastify/PostgreSQL API: organizations, stores,
+  users/roles (PIN + password auth via JWT), customers, product catalog with
+  variants, the modifier engine (groups/options, priced and applied at order time),
+  orders/payments (cash), inventory deduction, and reporting endpoints
+  (sales summary, sales by product, payment methods, end-of-day, low stock).
+  See `backend/README.md`.
+- `frontend/` — a complete **Retail Mode** POS client (React + TypeScript) wired
+  to the backend over HTTP: real login, live product/category/customer data,
+  variant + modifier selection, cart, checkout, and a receipt built from the
+  server's response (real order number, server-computed totals).
+
+Verified end-to-end in a browser against a live Postgres-backed API: sign in →
+browse the real catalog → add a product with a priced modifier and a variant
+product → assign a real customer → tender cash → order and payment persist in
+Postgres with correct tax math and inventory deduction → receipt shows the
+server-issued order number.
 
 ## What's implemented
 
-- Product grid with category sidebar and live search (name/SKU)
-- Barcode entry/scan lookup (adds product or specific variant to cart)
-- Variant selection modal (size/color combinations, per-variant stock and price)
-- Customer lookup/assignment (search by name/phone/email, walk-in default)
+- Auth: email/password login (JWT access + refresh tokens), PIN login with
+  lockout after repeated failures, staff PIN directory endpoint
+- Product grid with category sidebar and live search (name/SKU), backed by the API
+- Barcode lookup (product or specific variant) via the API
+- Variant selection + the universal modifier engine (required/optional groups,
+  priced options) in one combined picker
+- Customer lookup/assignment via the API (search by name/phone/email, walk-in default)
 - Cart: quantity stepper, per-line notes, per-line percent discounts, remove line
 - Order-level discount (percent or fixed amount)
-- Hold Order / Park Sale: park the current cart and resume it later
-- Void (clear cart)
+- Hold Order / Park Sale (client-side; resumes into the same cart)
 - Tender / Pay: cash payment with quick-cash buttons, exact-amount button, and
-  change-due calculation
-- Itemized receipt with subtotal/discount/tax/total, cash tendered, change due,
-  and loyalty points earned display
-
-This satisfies the Phase 1 milestone: a complete cash sale can be processed
-end-to-end on a single device (search or scan a product → add to cart → assign
-a customer → tender cash → receive change → print/view receipt).
+  change-due calculation — the order and payment are created against the real API,
+  inventory is deducted server-side, and the receipt reflects the server's totals
+- Reporting endpoints (sales summary, sales by product, payment methods,
+  end-of-day, low stock) — not yet surfaced in the UI
 
 ## Running locally
 
 ```bash
+# 1. Backend
+cd backend
+npm install
+cp .env.example .env      # defaults to a local Postgres at localhost:5432/omnipos
+npm run migrate
+npm run seed               # prints demo login credentials
+npm run dev                 # http://localhost:3000
+
+# 2. Frontend (separate terminal)
 cd frontend
 npm install
-npm run dev
+npm run dev                 # http://localhost:5173, calls the backend via VITE_API_URL
 ```
 
-Then open the printed local URL (default `http://localhost:5173`).
+Sign in with the credentials the seed script prints (defaults:
+`owner@omnipos.demo` / `OwnerPass123!`).
 
 ## Next phases
 
-- Wire the frontend to the backend API (replace mock data with real HTTP calls)
-- Card payment integration, offline-first sync, receipts via email/SMS
-- Modifier engine applied at order time, reporting endpoints
+- Card payment integration (Stripe Terminal), offline-first sync
+- Surface reporting endpoints in a manager dashboard view
+- PIN-based quick user switching in the frontend (backend already supports it)
 - Restaurant, Salon, and Repair mode UI + schema additions

@@ -1,4 +1,5 @@
 import type { CompletedOrder } from "../types";
+import { lineEffectiveUnitPrice } from "../store/PosContext";
 
 export default function ReceiptModal({ order, onClose }: { order: CompletedOrder; onClose: () => void }) {
   return (
@@ -20,10 +21,13 @@ export default function ReceiptModal({ order, onClose }: { order: CompletedOrder
                   <div>
                     {l.qty} × {l.name}
                   </div>
+                  {!!l.modifiers?.length && (
+                    <div className="muted small">{l.modifiers.map((m) => m.name).join(", ")}</div>
+                  )}
                   {l.note && <div className="muted small">Note: {l.note}</div>}
                   {!!l.discountPercent && <div className="muted small">Discount: {l.discountPercent}%</div>}
                 </div>
-                <div>${(l.unitPrice * l.qty * (1 - (l.discountPercent ?? 0) / 100)).toFixed(2)}</div>
+                <div>${(lineEffectiveUnitPrice(l) * l.qty * (1 - (l.discountPercent ?? 0) / 100)).toFixed(2)}</div>
               </div>
             ))}
           </div>

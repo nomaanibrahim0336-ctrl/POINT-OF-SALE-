@@ -17,20 +17,23 @@ npm run dev             # starts the API on http://localhost:3000
 
 Seed output prints demo login credentials (owner + cashier, both password and PIN).
 
-## Verified end-to-end (Phase 1 milestone)
+## Verified end-to-end
 
 - `POST /api/v1/auth/login` and `/auth/pin-login` issue JWT access + refresh tokens
-- `GET /api/v1/products` returns the catalog with variants nested
-- `POST /api/v1/orders` creates an order from cart lines, computing subtotal/discount/tax/total
-  server-side using the store's tax rate
+  (PIN login locks the account after repeated failures)
+- `GET /api/v1/products` returns the catalog with variants nested; modifier groups are
+  fetched per-product via `GET /api/v1/products/:id/modifier-groups`
+- `POST /api/v1/orders` creates an order from cart lines (with optional per-line
+  modifiers), computing subtotal/discount/tax/total server-side using the store's tax rate
 - `POST /api/v1/orders/:id/payments` records a cash payment, marks the order paid, and
   deducts inventory (product or variant stock, plus an inventory_transactions audit row)
+- `GET /api/v1/reports/*` — sales-summary, sales-by-product, payment-methods,
+  end-of-day, low-stock
 
 ## What's not built yet
 
-Card payments (Stripe Terminal), the modifier engine's order-time application, offline
-sync endpoints, reporting, and the restaurant/salon/repair specific tables. See the root
-README's phase breakdown.
+Card payments (Stripe Terminal), offline sync endpoints, and the restaurant/salon/repair
+specific tables. See the root README's phase breakdown.
 
 ## Schema
 

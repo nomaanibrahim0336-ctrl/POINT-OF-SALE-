@@ -2,6 +2,12 @@ import { FastifyInstance } from "fastify";
 import { pool } from "../db/pool";
 import { HttpError } from "../utils/http";
 
+interface OrderLineModifierInput {
+  modifierOptionId: string;
+  name: string;
+  priceDeltaCents: number;
+}
+
 interface OrderLineInput {
   productId: string;
   variantId?: string;
@@ -10,16 +16,22 @@ interface OrderLineInput {
   unitPriceCents: number;
   discountPercent?: number;
   note?: string;
+  modifiers?: OrderLineModifierInput[];
+}
+
+function lineGrossCents(l: OrderLineInput): number {
+  const modifierTotal = (l.modifiers ?? []).reduce((sum, m) => sum + m.priceDeltaCents, 0);
+  return (l.unitPriceCents + modifierTotal) * l.quantity;
 }
 
 function computeTotals(lines: OrderLineInput[], orderDiscountPercent: number, taxRate: number) {
   const lineTotals = lines.map((l) => {
-    const gross = l.unitPriceCents * l.quantity;
+    const gross = lineGrossCents(l);
     const discount = l.discountPercent ? Math.round(gross * (l.discountPercent / 100)) : 0;
     return gross - discount;
   });
-  const subtotal = lines.reduce((sum, l) => sum + l.unitPriceCents * l.quantity, 0);
-  const lineDiscountTotal = lines.reduce((sum, l, i) => sum + (l.unitPriceCents * l.quantity - lineTotals[i]), 0);
+  const subtotal = lines.reduce((sum, l) => sum + lineGrossCents(l), 0);
+  const lineDiscountTotal = lines.reduce((sum, l, i) => sum + (lineGrossCents(l) - lineTotals[i]), 0);
   const discountedSubtotal = lineTotals.reduce((a, b) => a + b, 0);
   const orderDiscountAmount = orderDiscountPercent
     ? Math.round(discountedSubtotal * (orderDiscountPercent / 100))
@@ -74,8 +86,23 @@ export default async function orderRoutes(fastify: FastifyInstance) {
     const orderRes = await pool.query(`SELECT * FROM orders WHERE id = $1 AND organization_id = $2`, [id, orgId]);
     if (!orderRes.rows[0]) throw new HttpError(404, "not_found", "Order not found");
     const lines = await pool.query(`SELECT * FROM order_line_items WHERE order_id = $1 ORDER BY created_at`, [id]);
+    const lineIds = lines.rows.map((l) => l.id);
+    let modifiersByLine: Record<string, any[]> = {};
+    if (lineIds.length > 0) {
+      const mods = await pool.query(
+        `SELECT * FROM order_line_modifiers WHERE order_line_item_id = ANY($1)`,
+        [lineIds]
+      );
+      for (const m of mods.rows) {
+        (modifiersByLine[m.order_line_item_id] ??= []).push(m);
+      }
+    }
     const payments = await pool.query(`SELECT * FROM payments WHERE order_id = $1 ORDER BY created_at`, [id]);
-    return { ...orderRes.rows[0], lines: lines.rows, payments: payments.rows };
+    return {
+      ...orderRes.rows[0],
+      lines: lines.rows.map((l) => ({ ...l, modifiers: modifiersByLine[l.id] ?? [] })),
+      payments: payments.rows,
+    };
   });
 
   fastify.post<{
@@ -131,9 +158,9 @@ export default async function orderRoutes(fastify: FastifyInstance) {
       const order = orderRes.rows[0];
 
       for (const line of lines) {
-        await client.query(
+        const lineRes = await client.query(
           `INSERT INTO order_line_items (order_id, product_id, variant_id, name, quantity, unit_price_cents, discount_percent, note)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
           [
             order.id,
             line.productId,
@@ -145,6 +172,13 @@ export default async function orderRoutes(fastify: FastifyInstance) {
             line.note ?? null,
           ]
         );
+        for (const mod of line.modifiers ?? []) {
+          await client.query(
+            `INSERT INTO order_line_modifiers (order_line_item_id, modifier_option_id, name, price_delta_cents)
+             VALUES ($1, $2, $3, $4)`,
+            [lineRes.rows[0].id, mod.modifierOptionId, mod.name, mod.priceDeltaCents]
+          );
+        }
       }
 
       await client.query("COMMIT");

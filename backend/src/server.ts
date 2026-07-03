@@ -10,6 +10,8 @@ import userRoutes from "./routes/users";
 import customerRoutes from "./routes/customers";
 import productRoutes from "./routes/products";
 import orderRoutes from "./routes/orders";
+import modifierRoutes from "./routes/modifiers";
+import reportRoutes from "./routes/reports";
 import { HttpError, errorBody } from "./utils/http";
 
 const fastify = Fastify({ logger: true });
@@ -33,6 +35,8 @@ async function main() {
   await fastify.register(customerRoutes);
   await fastify.register(productRoutes);
   await fastify.register(orderRoutes);
+  await fastify.register(modifierRoutes);
+  await fastify.register(reportRoutes);
 
   fastify.get("/health", async () => ({ status: "ok" }));
 

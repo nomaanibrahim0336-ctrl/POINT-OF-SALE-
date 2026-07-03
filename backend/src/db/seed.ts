@@ -126,6 +126,26 @@ async function seed() {
       [sneaker.rows[0].id]
     );
 
+    const giftWrapGroup = await client.query(
+      `INSERT INTO modifier_groups (organization_id, name, selection_type, is_required, min_selections, max_selections)
+       VALUES ($1, 'Gift Wrap', 'single', false, 0, 1) RETURNING id`,
+      [orgId]
+    );
+    const giftWrapOptions = await client.query(
+      `INSERT INTO modifier_options (modifier_group_id, name, price_delta_cents, sort_order) VALUES
+       ($1, 'None', 0, 0),
+       ($1, 'Standard Wrap', 200, 1),
+       ($1, 'Premium Wrap', 500, 2)
+       RETURNING id`,
+      [giftWrapGroup.rows[0].id]
+    );
+    const mug = await client.query(`SELECT id FROM products WHERE sku = 'HOM-MUG-300'`);
+    const candle = await client.query(`SELECT id FROM products WHERE sku = 'HOM-CND-301'`);
+    await client.query(
+      `INSERT INTO product_modifier_groups (product_id, modifier_group_id) VALUES ($1, $3), ($2, $3)`,
+      [mug.rows[0].id, candle.rows[0].id, giftWrapGroup.rows[0].id]
+    );
+
     const customerRows: Array<[string, string, string, number]> = [
       ["Amara Okafor", "555-0101", "amara@example.com", 320],
       ["Liam Chen", "555-0102", "liam@example.com", 45],

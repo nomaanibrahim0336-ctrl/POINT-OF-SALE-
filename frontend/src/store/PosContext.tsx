@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useMemo, useReducer } from "react";
 import type { CartLine, CartState, Customer, DiscountType, HeldOrder } from "../types";
-import { TAX_RATE } from "../data/mockData";
+
+const DEFAULT_TAX_RATE = 0.08;
 
 interface PosState {
   cart: CartState;
@@ -36,9 +37,16 @@ function reducer(state: PosState, action: Action): PosState {
   switch (action.type) {
     case "ADD_LINE": {
       const qtyToAdd = action.qty ?? 1;
-      const existing = state.cart.lines.find(
-        (l) => l.productId === action.line.productId && l.variantId === action.line.variantId && !l.note
-      );
+      const hasModifiers = (action.line.modifiers?.length ?? 0) > 0;
+      const existing = hasModifiers
+        ? undefined
+        : state.cart.lines.find(
+            (l) =>
+              l.productId === action.line.productId &&
+              l.variantId === action.line.variantId &&
+              !l.note &&
+              !(l.modifiers?.length ?? 0)
+          );
       if (existing) {
         return {
           ...state,
@@ -130,9 +138,17 @@ function reducer(state: PosState, action: Action): PosState {
   }
 }
 
-export function computeTotals(cart: CartState) {
+export function lineModifiersTotal(l: CartLine): number {
+  return (l.modifiers ?? []).reduce((sum, m) => sum + m.priceDeltaCents / 100, 0);
+}
+
+export function lineEffectiveUnitPrice(l: CartLine): number {
+  return l.unitPrice + lineModifiersTotal(l);
+}
+
+export function computeTotals(cart: CartState, taxRate: number = DEFAULT_TAX_RATE) {
   const lineTotals = cart.lines.map((l) => {
-    const gross = l.unitPrice * l.qty;
+    const gross = lineEffectiveUnitPrice(l) * l.qty;
     const discount = l.discountPercent ? gross * (l.discountPercent / 100) : 0;
     return gross - discount;
   });
@@ -144,10 +160,10 @@ export function computeTotals(cart: CartState) {
     orderDiscountAmount = Math.min(cart.orderDiscount.value, subtotal);
   }
   const discountedSubtotal = subtotal - orderDiscountAmount;
-  const taxTotal = discountedSubtotal * TAX_RATE;
+  const taxTotal = discountedSubtotal * taxRate;
   const grandTotal = discountedSubtotal + taxTotal;
   const itemDiscountTotal = cart.lines.reduce((sum, l) => {
-    const gross = l.unitPrice * l.qty;
+    const gross = lineEffectiveUnitPrice(l) * l.qty;
     return sum + (l.discountPercent ? gross * (l.discountPercent / 100) : 0);
   }, 0);
   return {
@@ -167,9 +183,9 @@ interface PosContextValue {
 
 const PosContext = createContext<PosContextValue | null>(null);
 
-export function PosProvider({ children }: { children: React.ReactNode }) {
+export function PosProvider({ children, taxRate }: { children: React.ReactNode; taxRate?: number }) {
   const [state, dispatch] = useReducer(reducer, initialState);
-  const totals = useMemo(() => computeTotals(state.cart), [state.cart]);
+  const totals = useMemo(() => computeTotals(state.cart, taxRate), [state.cart, taxRate]);
   const value = useMemo(() => ({ state, dispatch, totals }), [state, totals]);
   return <PosContext.Provider value={value}>{children}</PosContext.Provider>;
 }

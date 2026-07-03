@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { usePos } from "../store/PosContext";
+import { usePos, lineEffectiveUnitPrice } from "../store/PosContext";
 import type { CartLine } from "../types";
 
 export default function Cart() {
@@ -46,9 +46,14 @@ export default function Cart() {
                 <button onClick={() => dispatch({ type: "INC_QTY", lineId: line.lineId, delta: 1 })}>+</button>
               </div>
               <div className="cart-line-price">
-                ${(line.unitPrice * line.qty * (1 - (line.discountPercent ?? 0) / 100)).toFixed(2)}
+                ${(lineEffectiveUnitPrice(line) * line.qty * (1 - (line.discountPercent ?? 0) / 100)).toFixed(2)}
               </div>
             </div>
+            {!!line.modifiers?.length && (
+              <div className="muted small cart-line-modifiers">
+                {line.modifiers.map((m) => m.name).join(", ")}
+              </div>
+            )}
             <div className="cart-line-extra">
               <button className="link-btn" onClick={() => startNote(line)}>
                 {line.note ? `Note: ${line.note}` : "+ Note"}

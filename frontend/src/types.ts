@@ -34,6 +34,12 @@ export interface Customer {
   loyaltyPoints: number;
 }
 
+export interface CartLineModifier {
+  modifierOptionId: string;
+  name: string;
+  priceDeltaCents: number;
+}
+
 export interface CartLine {
   lineId: string;
   productId: string;
@@ -43,6 +49,7 @@ export interface CartLine {
   qty: number;
   note?: string;
   discountPercent?: number;
+  modifiers?: CartLineModifier[];
 }
 
 export type DiscountType = "none" | "percent" | "amount";

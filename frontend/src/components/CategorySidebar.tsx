@@ -1,11 +1,12 @@
-import { categories } from "../data/mockData";
+import type { ApiCategory } from "../api/types";
 
 interface Props {
+  categories: ApiCategory[];
   activeCategory: string | null;
   onSelect: (id: string | null) => void;
 }
 
-export default function CategorySidebar({ activeCategory, onSelect }: Props) {
+export default function CategorySidebar({ categories, activeCategory, onSelect }: Props) {
   return (
     <nav className="category-sidebar">
       <button className={activeCategory === null ? "cat-btn active" : "cat-btn"} onClick={() => onSelect(null)}>

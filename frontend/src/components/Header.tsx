@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { usePos } from "../store/PosContext";
-import { findProductByBarcode } from "../data/mockData";
+import { lookupProductByBarcode } from "../api/api";
+import { ApiError } from "../api/client";
 import CustomerLookupModal from "./CustomerLookupModal";
 
 interface Props {
@@ -15,26 +16,26 @@ export default function Header({ search, onSearchChange }: Props) {
   const [customerModalOpen, setCustomerModalOpen] = useState(false);
   const [scanError, setScanError] = useState("");
 
-  function handleScanSubmit(e: React.FormEvent) {
+  async function handleScanSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const result = findProductByBarcode(barcodeInput.trim());
-    if (!result) {
-      setScanError(`No product found for barcode "${barcodeInput}"`);
-      return;
+    try {
+      const { product, variant } = await lookupProductByBarcode(barcodeInput.trim());
+      dispatch({
+        type: "ADD_LINE",
+        line: {
+          productId: product.id,
+          variantId: variant?.id,
+          name: variant ? `${product.name} (${variant.name})` : product.name,
+          unitPrice: Number(variant ? variant.price_cents : product.price_cents) / 100,
+        },
+      });
+      setBarcodeInput("");
+      setScanError("");
+      setBarcodeOpen(false);
+    } catch (err) {
+      const message = err instanceof ApiError ? err.message : `No product found for barcode "${barcodeInput}"`;
+      setScanError(message);
     }
-    const { product, variant } = result as any;
-    dispatch({
-      type: "ADD_LINE",
-      line: {
-        productId: product.id,
-        variantId: variant?.id,
-        name: variant ? `${product.name} (${variant.name})` : product.name,
-        unitPrice: variant ? variant.price : product.price,
-      },
-    });
-    setBarcodeInput("");
-    setScanError("");
-    setBarcodeOpen(false);
   }
 
   return (
