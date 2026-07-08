@@ -9,6 +9,7 @@ import {
   loginWithPin,
   logout as apiLogout,
   pinLoginDirectory,
+  registerOrganization,
 } from "../api/api";
 import type { ApiCategory, ApiStore } from "../api/types";
 
@@ -26,6 +27,14 @@ interface AppDataValue {
   loading: boolean;
   error: string | null;
   loginPassword: (email: string, password: string) => Promise<void>;
+  register: (params: {
+    organizationName: string;
+    businessType: "retail" | "restaurant" | "salon" | "repair";
+    storeName: string;
+    fullName: string;
+    email: string;
+    password: string;
+  }) => Promise<void>;
   loadPinDirectory: (organizationId: string) => Promise<StaffDirectoryEntry[]>;
   loginPin: (organizationId: string, userId: string, pin: string) => Promise<void>;
   logout: () => void;
@@ -79,6 +88,17 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const register = useCallback(async (params: Parameters<AppDataValue["register"]>[0]) => {
+    setError(null);
+    try {
+      const payload = await registerOrganization(params);
+      setAuth(payload);
+    } catch (err: any) {
+      setError(err.message ?? "Registration failed");
+      throw err;
+    }
+  }, []);
+
   const loadPinDirectory = useCallback(async (organizationId: string) => {
     return pinLoginDirectory(organizationId);
   }, []);
@@ -116,12 +136,26 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       loading,
       error,
       loginPassword,
+      register,
       loadPinDirectory,
       loginPin,
       logout,
       refreshCategories,
     }),
-    [auth, store, businessType, categories, loading, error, loginPassword, loadPinDirectory, loginPin, logout, refreshCategories]
+    [
+      auth,
+      store,
+      businessType,
+      categories,
+      loading,
+      error,
+      loginPassword,
+      register,
+      loadPinDirectory,
+      loginPin,
+      logout,
+      refreshCategories,
+    ]
   );
 
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;

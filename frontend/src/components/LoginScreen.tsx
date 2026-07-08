@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { useAppData } from "../store/AppDataContext";
 
-export default function LoginScreen() {
+interface Props {
+  onShowSignup: () => void;
+}
+
+export default function LoginScreen({ onShowSignup }: Props) {
   const { loginPassword, error } = useAppData();
   const [email, setEmail] = useState("owner@omnipos.demo");
   const [password, setPassword] = useState("OwnerPass123!");
@@ -36,6 +40,9 @@ export default function LoginScreen() {
         {error && <p className="error-text">{error}</p>}
         <button className="btn primary" type="submit" disabled={submitting}>
           {submitting ? "Signing in…" : "Sign In"}
+        </button>
+        <button type="button" className="link-btn signup-link" onClick={onShowSignup}>
+          New business? Create an account
         </button>
         <p className="muted small login-hint">
           Retail demo — owner@omnipos.demo / OwnerPass123!

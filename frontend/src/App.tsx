@@ -7,6 +7,7 @@ import ProductGrid from "./components/ProductGrid";
 import Cart from "./components/Cart";
 import ActionBar from "./components/ActionBar";
 import LoginScreen from "./components/LoginScreen";
+import SignupScreen from "./components/SignupScreen";
 import PinSwitchModal from "./components/PinSwitchModal";
 import ReportsDashboard from "./components/ReportsDashboard";
 import FloorPlanScreen from "./components/FloorPlanScreen";
@@ -140,7 +141,14 @@ function RepairPosScreen() {
 
 function AppShell() {
   const { auth, loading, businessType } = useAppData();
-  if (!auth) return <LoginScreen />;
+  const [showSignup, setShowSignup] = useState(false);
+  if (!auth) {
+    return showSignup ? (
+      <SignupScreen onBackToLogin={() => setShowSignup(false)} />
+    ) : (
+      <LoginScreen onShowSignup={() => setShowSignup(true)} />
+    );
+  }
   if (loading) return <div className="loading-screen">Loading store…</div>;
   if (businessType === "restaurant") return <RestaurantPosScreen />;
   if (businessType === "salon") return <SalonScreen />;

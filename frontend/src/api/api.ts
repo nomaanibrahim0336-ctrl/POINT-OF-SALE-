@@ -27,6 +27,23 @@ export async function loginWithPassword(email: string, password: string) {
   return currentAuthPayload()!;
 }
 
+export async function registerOrganization(params: {
+  organizationName: string;
+  businessType: "retail" | "restaurant" | "salon" | "repair";
+  storeName: string;
+  fullName: string;
+  email: string;
+  password: string;
+}) {
+  const data = await apiFetch<{ accessToken: string; refreshToken: string }>("/api/v1/auth/register", {
+    method: "POST",
+    body: params,
+    auth: false,
+  });
+  setTokens(data.accessToken, data.refreshToken);
+  return currentAuthPayload()!;
+}
+
 export async function pinLoginDirectory(organizationId: string) {
   const res = await apiFetch<{ data: Array<{ id: string; full_name: string; display_name: string | null }> }>(
     `/api/v1/users/pin-login-directory?organizationId=${organizationId}`,

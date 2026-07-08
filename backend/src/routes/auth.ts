@@ -27,7 +27,88 @@ async function issueTokens(fastify: FastifyInstance, user: { id: string; organiz
   return { accessToken, refreshToken };
 }
 
+const VALID_BUSINESS_TYPES = ["retail", "restaurant", "salon", "repair"];
+const OWNER_PERMISSIONS = ["*"];
+
 export default async function authRoutes(fastify: FastifyInstance) {
+  // Public sign-up: creates a brand-new organization, its first store, an
+  // Owner role, and the owner's own account, then logs them straight in.
+  fastify.post<{
+    Body: {
+      organizationName: string;
+      businessType: string;
+      storeName: string;
+      fullName: string;
+      email: string;
+      password: string;
+    };
+  }>("/api/v1/auth/register", async (request, reply) => {
+    const { organizationName, businessType, storeName, fullName, email, password } = request.body;
+
+    if (!organizationName || !businessType || !storeName || !fullName || !email || !password) {
+      throw new HttpError(
+        400,
+        "bad_request",
+        "organizationName, businessType, storeName, fullName, email, and password are required"
+      );
+    }
+    if (!VALID_BUSINESS_TYPES.includes(businessType)) {
+      throw new HttpError(400, "bad_request", `businessType must be one of: ${VALID_BUSINESS_TYPES.join(", ")}`);
+    }
+    if (password.length < 8) {
+      throw new HttpError(400, "bad_request", "Password must be at least 8 characters");
+    }
+
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+
+      const orgRes = await client.query(
+        `INSERT INTO organizations (name, business_type, default_currency) VALUES ($1, $2, 'USD') RETURNING id`,
+        [organizationName, businessType]
+      );
+      const orgId = orgRes.rows[0].id;
+
+      const storeRes = await client.query(
+        `INSERT INTO stores (organization_id, name, code, default_tax_rate) VALUES ($1, $2, 'MAIN', 0.08) RETURNING id`,
+        [orgId, storeName]
+      );
+      const storeId = storeRes.rows[0].id;
+
+      const roleRes = await client.query(
+        `INSERT INTO roles (organization_id, name, permissions, is_system_role) VALUES ($1, 'Owner', $2, true) RETURNING id`,
+        [orgId, JSON.stringify(OWNER_PERMISSIONS)]
+      );
+
+      const passwordHash = await argon2.hash(password);
+      const userRes = await client.query(
+        `INSERT INTO users (organization_id, full_name, display_name, email, password_hash, role_id)
+         VALUES ($1, $2, $2, $3, $4, $5) RETURNING id, organization_id, role_id`,
+        [orgId, fullName, email, passwordHash, roleRes.rows[0].id]
+      );
+      const user = userRes.rows[0];
+
+      await client.query(`INSERT INTO user_store_assignments (user_id, store_id) VALUES ($1, $2)`, [
+        user.id,
+        storeId,
+      ]);
+
+      await client.query("COMMIT");
+
+      const tokens = await issueTokens(fastify, user);
+      reply.code(201);
+      return tokens;
+    } catch (err: any) {
+      await client.query("ROLLBACK");
+      if (err.code === "23505") {
+        throw new HttpError(409, "email_taken", "An account with that email already exists");
+      }
+      throw err;
+    } finally {
+      client.release();
+    }
+  });
+
   fastify.post<{ Body: { email: string; password: string } }>("/api/v1/auth/login", async (request) => {
     const { email, password } = request.body;
     if (!email || !password) throw new HttpError(400, "bad_request", "email and password are required");
